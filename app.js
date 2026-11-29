@@ -478,7 +478,7 @@ function renderHome(){
         <h3>${d.name}</h3>
         <div class="meta">
           ${d.id === 'prep'
-            ? '<span class="rank-badge" style="background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d;white-space:nowrap">地基</span>'
+            ? '<span class="rank-badge lv-prep">地基</span>'
             : `<span class="rank-badge lv-${d.lv}">${d.lv}</span>`}
           <span>${d.score}</span>
         </div>
@@ -543,8 +543,14 @@ function renderHome(){
       <h2>全部内容</h2>
       <span>${DOMAINS.length} 个领域 · 先把上面那一课做完，这里不用急着看</span>
     </div>
-    <div class="dom-grid">${cards}</div>
-    <div class="p-how">
+    <div class="dom-grid">${cards}
+      <div class="dom-card dom-card-cta" data-go="rank" tabindex="0" role="button">
+        <span class="cta-kicker">不知道从哪块开始？</span>
+        <h3>按往年卷面分值看排行 →</h3>
+        <div class="desc">把 110 个技能按 A/B/C/D 排成一张表，一眼看清每一分该花在哪。</div>
+      </div>
+    </div>
+    <div class="p-how home-how">
       <b>怎么用</b>
       从上往下学，前置点亮了才开得动。每题选完立刻给解析，讲的是错在哪。
       卡上的 A/B/C/D 是这块在往年卷面里的分量，不是教材要求。想看清「每一分该花在哪」，去顶栏的「重要度排行」。
@@ -571,11 +577,12 @@ function renderDomainList(d, vis, hiddenCount){
       const q = (s.q || []).length ? s.q.join('·') : '可不学';
       const missN = hardPre(s.id).filter(p => !state.lit.has(p)).length;
       const subText = (!lit && missN) ? `还差 ${missN} 课` : q;
-      return `<div class="lcard ${lit ? 'lit' : ''} ${unlocked ? '' : 'locked'}"
+      const sel = state.selected === s.id;
+      return `<div class="lcard ${lit ? 'lit' : ''} ${unlocked ? '' : 'locked'} ${sel ? 'sel' : ''}"
                    data-skill="${s.id}" tabindex="0" role="button">
         <div class="ltop">
           ${s.d === 'prep'
-            ? `<span class="rank-badge" style="background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d">基</span>`
+            ? `<span class="rank-badge lv-prep">基</span>`
             : `<span class="rank-badge lv-${s.lv}">${s.lv}</span>`}
           <span class="lnm">${s.n}</span>
         </div>
@@ -694,7 +701,7 @@ function renderDomain(domId){
         <span class="dot"></span>
         <div class="nm">${s.n}</div>
         <div class="sub">${s.d === 'prep'
-          ? `<span class="rank-badge" style="height:17px;min-width:17px;background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d">基</span>`
+          ? `<span class="rank-badge lv-prep" style="height:17px;min-width:17px">基</span>`
           : `<span class="rank-badge lv-${s.lv}" style="height:17px;min-width:17px">${s.lv}</span>`}<span>${subText}</span></div>
       </div>`;
   }).join('');
@@ -724,7 +731,7 @@ function renderDomain(domId){
         <div class="legend">
           <span><i></i>实线=必须先学</span>
           <span><i class="dash"></i>虚线=推荐先学（不学也能做）</span>
-          <span><span class="kbd">点节点</span> 亮出整条前置链</span>
+          <span><span class="kbd">点节点</span> 亮出整条先学路线</span>
         </div>
         <div class="legend">
           <span>步数按整棵树算 —— 某个技能的第一课可能落在别的领域，所以这里的起点不一定是第一步。</span>
@@ -798,7 +805,7 @@ function renderRank(){
     const q = (s.q || []).length ? s.q.map(x => `<span class="tag q">${x}</span>`).join(' ') : '<span class="tag">不考</span>';
     return `<div class="rank-row" data-skill="${s.id}" tabindex="0" role="button">
       ${s.d === 'prep'
-        ? `<span class="rank-badge" style="background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d;white-space:nowrap">基</span>`
+        ? `<span class="rank-badge lv-prep">基</span>`
         : `<span class="rank-badge lv-${s.lv}">${s.lv}</span>`}
       <span class="nm">${s.n}</span>
       <span class="dom">${d.short}</span>
@@ -809,7 +816,7 @@ function renderRank(){
 
   const prepList = vis.filter(s => s.d === 'prep');
   if (prepList.length){
-    html += `<div class="rank-group"><span class="rank-badge" style="background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d;white-space:nowrap">地基</span>
+    html += `<div class="rank-group"><span class="rank-badge lv-prep">地基</span>
       不单独占分，但缺哪条后面都会塌 —— 这 ${prepList.length} 条不按 A/B/C/D 排，全都要会</div>`;
     html += prepList.map(rankRow).join('');
   }
@@ -885,11 +892,15 @@ function renderSearch(){
 
   const rows = hits.map(s => {
     const d = domById[s.d];
+    const qTags = (s.q || []).length ? s.q.map(x => `<span class="tag q">${x}</span>`).join(' ') : '<span class="tag">不考</span>';
     return `<div class="rank-row" data-skill="${s.id}" tabindex="0" role="button">
-      <span class="rank-badge lv-${s.lv}">${s.lv}</span>
+      ${s.d === 'prep'
+        ? `<span class="rank-badge lv-prep">基</span>`
+        : `<span class="rank-badge lv-${s.lv}">${s.lv}</span>`}
       <span class="nm">${s.n}</span>
       <span class="dom">${d.short}</span>
       <span class="how">${s.how}</span>
+      <span class="qtags">${qTags}</span>
     </div>`;
   }).join('');
 
@@ -921,8 +932,10 @@ function renderSearch(){
  * ======================================================================= */
 function renderPlan(){
   if (!state.goal || !byId[state.goal]){
-    document.getElementById('main').innerHTML =
-      `<div class="empty">还没设目标<br><span>点开任意技能，按「设为目标」，这里会排出学习顺序</span></div>`;
+    document.getElementById('main').innerHTML = `
+      <div class="crumbs"><a data-go="home">领域总览</a> / <span>学习清单</span></div>
+      <div class="sec-title"><h2>学习清单</h2><span>把某个大目标拆成按先后排好的每一步</span></div>
+      <div class="empty">还没设目标<br><span>点开任意技能，按「设为目标」，这里会排出学习顺序</span></div>`;
     return;
   }
   const g = byId[state.goal];
@@ -1019,11 +1032,14 @@ function renderPanel(){
   panel.innerHTML = `
     <div class="panel-grip"></div>
     <button class="panel-close" data-close-panel aria-label="关闭">✕</button>
-    <div class="p-head">${s.n}</div>
+    <div class="p-head-row">
+      <div class="p-head">${s.n}</div>
+      ${lit ? '<span class="lit-stamp">已点亮</span>' : ''}
+    </div>
     <div class="p-domain" style="color:${d.color}">${d.name} · 第 ${stepOf(id)} 步</div>
     <div class="p-row">
       ${s.d === 'prep'
-        ? `<span class="rank-badge" style="background:#1d2733;color:#8fa8c4;border:1px solid #2c3b4d;white-space:nowrap">地基</span>
+        ? `<span class="rank-badge lv-prep">地基</span>
            <span style="font-size:13px;color:#8fa8c4">不出独立考题，但必须会</span>`
         : `<span class="rank-badge lv-${s.lv}">${s.lv}</span>
            <span style="font-size:13px;color:#93a3b8">${({A:'主力，必考',B:'常考',C:'边缘',D:'可跳过'})[s.lv]}</span>`}
@@ -1523,6 +1539,7 @@ function renderWrong(){
   if (!state.wrong.length){
     main.innerHTML = `
       <div class="crumbs"><a data-go="home">领域总览</a> / <span>错题本</span></div>
+      <div class="sec-title"><h2>错题本</h2><span>答错的题按间隔提醒复习</span></div>
       <div class="empty">错题本是空的<br><span>答错的题会自动进来，按 1 / 3 / 7 / 15 天的间隔提醒你复习</span></div>`;
     return;
   }
@@ -1939,10 +1956,8 @@ function renderPaper(){
         </div>
         <div class="pnote"><b>注意事项</b>${(isWrong
           ? ['1. 本卷由你自己的错题组成，题目为自编练习题，非官方真题。']
-          : ['1. 本卷为自编练习题，非官方真题。',
-             '2. 一、选择题 15 小题，每题 5 分，共 75 分。',
-             '3. 二、填空题 5 小题，每题 5 分，共 25 分。',
-             '4. 三、解答题 4 小题，共 50 分。']
+          : ['1. 本卷为自编练习题，不是历年原卷。',
+             '本卷结构：一、选择题 15 小题 ×5 分（共 75 分）；二、填空题 5 小题 ×5 分（共 25 分）；三、解答题 4 小题（共 50 分）。']
         ).map(t => `<div>${t}</div>`).join('')}</div>
       </div>
       <div class="psec">一、选择题${isWrong ? '' : '（每小题 5 分，共 75 分）'}</div>
@@ -1984,7 +1999,7 @@ function renderStats(){
   };
 
   const rowHtml = r => `
-    <div class="srow" data-dom="${r.d.id}">
+    <div class="srow" data-dom="${r.d.id}" tabindex="0" role="button">
       <div class="sname"><i style="background:${r.d.color}"></i>${r.d.short}</div>
       <div class="smeta">${r.total ? `做过 ${r.total} 题 · 正确率 ${Math.round(r.right / r.total * 100)}%` : '还没做过题'}</div>
       ${bar(r)}
@@ -2565,6 +2580,16 @@ document.getElementById('main').addEventListener('input', e => {
   save();
 });
 
+function closePanel(){
+  if (!state.selected && !document.body.classList.contains('panel-open')) return;
+  state.selected = null;
+  document.body.classList.remove('panel-open');
+  render();
+}
+
+const panelBackdrop = document.getElementById('panel-backdrop');
+if (panelBackdrop) panelBackdrop.addEventListener('click', closePanel);
+
 document.getElementById('panel').addEventListener('click', e => {
   if (e.target.closest('[data-goal-clear]')){
     state.goal = null;
@@ -2574,9 +2599,7 @@ document.getElementById('panel').addEventListener('click', e => {
   const gs = e.target.closest('[data-goto-skill]');
   if (gs){ goSkill(gs.dataset.gotoSkill); return; }
   if (e.target.closest('[data-close-panel]')){
-    state.selected = null;
-    document.body.classList.remove('panel-open');
-    render();
+    closePanel();
     return;
   }
   const play = e.target.closest('[data-play]');
@@ -2650,8 +2673,12 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* tabindex 的卡片用 Enter 也能触发（原生只有 button / a 会自己响应） */
+/* tabindex 的卡片用 Enter 也能触发（原生只有 button / a 会自己响应）；Esc 关闭详情面板 */
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    if (state.selected || document.body.classList.contains('panel-open')) closePanel();
+    return;
+  }
   if (e.key !== 'Enter') return;
   const t = e.target;
   if (!t || !t.getAttribute || t.getAttribute('tabindex') !== '0') return;

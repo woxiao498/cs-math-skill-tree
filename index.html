@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>广东 3+证书 数学技能树</title>
-<meta name="description" content="广东 3+证书（高职高考）数学技能树：11 个领域 110 个技能，按往年卷面分值排优先级，配 B站 教学视频和 369 道练习题，可做可打印。">
+<meta name="description" content="广东 3+证书（高职高考）数学技能树：11 个领域 110 个技能，按往年卷面分值排优先级，配 B站 教学视频和 392 道练习题，可做可打印。">
 <meta name="theme-color" content="#0c1017">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1017'/%3E%3Ctext x='32' y='46' font-size='36' text-anchor='middle' fill='%235b8fd6' font-family='sans-serif'%3E%E6%95%B0%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="广东 3+证书 数学技能树">
-<meta property="og:description" content="11 个领域 110 个技能，按往年分值排优先级，配教学视频和 369 道练习题。">
+<meta property="og:description" content="11 个领域 110 个技能，按往年分值排优先级，配教学视频和 392 道练习题。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://woxiao498.github.io/cs-math-skill-tree/">
 <meta property="og:image" content="https://woxiao498.github.io/cs-math-skill-tree/assets/og.png">
@@ -42,9 +42,9 @@
 
   /* ---------- 顶栏 ---------- */
   .topbar{
-    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
-    padding:16px 24px 12px;border-bottom:1px solid var(--line);
-    background:var(--bg);
+    display:flex;align-items:center;gap:18px 22px;flex-wrap:wrap;
+    padding:14px 24px 12px;border-bottom:1px solid var(--line);
+    background:rgba(12,16,23,.92);backdrop-filter:blur(10px);
     position:sticky;top:0;z-index:30;
   }
   .brand h1{margin:0;font-size:17px;letter-spacing:.4px;font-weight:650}
@@ -54,21 +54,24 @@
   #search{
     width:100%;padding:7px 12px;border-radius:8px;
     background:#0e131b;border:1px solid var(--line);color:var(--txt);font-size:13px;
+    transition:border-color .15s,box-shadow .15s;
   }
-  #search:focus{outline:none;border-color:var(--accent)}
+  #search::placeholder{color:#697d94}
+  #search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,143,214,.14)}
   /* 键盘焦点：原来全站唯一的 focus 规则是把输入框的 outline 去掉，
      等于 Tab 过去看不出焦点在哪。这里补回来。 */
   :focus-visible{outline:2px solid #5b8fd6;outline-offset:2px}
   #search:focus-visible{outline:2px solid #5b8fd6;outline-offset:1px}
   .node:focus-visible,.dom-card:focus-visible,.rank-row:focus-visible,
-  .lcard:focus-visible,.chip:focus-visible{outline:2px solid #5b8fd6;outline-offset:2px}
-  .top-actions{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+  .lcard:focus-visible,.chip:focus-visible,.srow:focus-visible{outline:2px solid #5b8fd6;outline-offset:2px}
+  .top-actions{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
   .btn{
     padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--txt2);
-    background:#101620;transition:.15s;font-size:13px;
+    background:#111824;transition:background .15s,border-color .15s,color .15s,transform .12s;font-size:13px;
   }
-  .btn:hover{border-color:#3a4d68;color:var(--txt)}
-  .btn.on{background:#1c3350;border-color:#2f5480;color:#dbe9f8;font-weight:600}
+  .btn:hover{border-color:#3a4d68;background:#162030;color:var(--txt)}
+  .btn.on{background:#1c3350;border-color:#365f91;color:#e6f1fc;font-weight:600;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
   .toggle{display:flex;align-items:center;gap:6px;color:var(--txt2);cursor:pointer;user-select:none}
   .toggle input{accent-color:var(--accent)}
 
@@ -120,34 +123,47 @@
   /* ---------- 领域总览 ---------- */
   .dom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
   .dom-card{
-    position:relative;padding:15px 16px 13px;border-radius:12px;cursor:pointer;
-    background:linear-gradient(180deg,#151b26,#121821);border:1px solid var(--line);
-    transition:.18s;overflow:hidden;
+    position:relative;padding:16px 16px 14px 18px;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#17202d,#121923);border:1px solid #263243;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 10px 24px -20px #000;
+    transition:border-color .16s,transform .16s,box-shadow .16s,background .16s;overflow:hidden;
     display:flex;flex-direction:column;   /* 描述行数不一时，底行也要对齐在同一条线上 */
   }
-  .dom-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dc);opacity:.75}
-  .dom-card:hover{border-color:#33445c;transform:translateY(-2px);box-shadow:0 10px 26px -14px #000}
-  .dom-card h3{margin:0 0 3px;font-size:17px;font-weight:650;color:#e8eef7;padding-right:36px}
+  .dom-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dc);opacity:.82}
+  .dom-card:hover{border-color:#3b4f6b;background:linear-gradient(180deg,#1a2534,#141c27);
+    transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 28px -16px #000}
+  .dom-card h3{margin:0 0 4px;font-size:16px;font-weight:650;color:#ecf2fa;padding-right:42px;line-height:1.35}
   /* 徽章单独挂到右上角，别和分值挤在同一行读成一个词 */
-  .dom-card .meta .rank-badge{position:absolute;right:13px;top:13px}
-  .dom-card .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--txt3);margin-bottom:8px;padding-right:36px}
-  .dom-card .desc{font-size:15px;color:var(--txt2);line-height:1.7;min-height:3.4em;
+  .dom-card .meta .rank-badge{position:absolute;right:14px;top:14px}
+  .dom-card .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:#8297af;margin-bottom:9px;padding-right:42px}
+  .dom-card .desc{font-size:14px;color:#9eb0c4;line-height:1.68;min-height:3.36em;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .dom-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;font-size:13px;color:var(--txt3)}
-  .mini-bar{height:3px;border-radius:4px;background:#0c1119;flex:1;margin:0 10px;overflow:hidden}
-  .mini-bar i{display:block;height:100%;background:var(--dc);width:0}
+  .dom-card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;font-size:12.5px;color:#6f849c}
+  .mini-bar{height:4px;border-radius:4px;background:#0d131c;border:1px solid #222d3d;flex:1;margin:0 10px;overflow:hidden}
+  .mini-bar i{display:block;height:100%;background:var(--dc);width:0;border-radius:3px}
+  .dom-card-cta{
+    border:1px dashed #2b3a4f;background:linear-gradient(180deg,rgba(20,28,40,.55),rgba(14,20,29,.45));
+    box-shadow:none;justify-content:center;gap:8px;min-height:142px;
+  }
+  .dom-card-cta::before{display:none}
+  .dom-card-cta:hover{border-color:#446185;background:linear-gradient(180deg,#16202e,#121a25)}
+  .dom-card-cta .cta-kicker{font-size:12px;color:#7fb0e8;letter-spacing:.6px}
+  .dom-card-cta h3{padding-right:0;color:#dbe7f5;font-size:15.5px}
+  .dom-card-cta .desc{min-height:auto;font-size:13px;color:#7d92aa}
+  .home-how{margin-top:18px;line-height:1.75}
 
   .rank-badge{
     display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
-    min-width:19px;height:19px;padding:0 5px;border-radius:4px;
-    font-size:13px;font-weight:700;letter-spacing:.3px;
+    min-width:21px;height:21px;padding:0 6px;border-radius:5px;
+    font-size:12px;font-weight:700;letter-spacing:.3px;white-space:nowrap;
   }
-  /* 重要度改用形状分：A 实心、B 描边、C/D 只剩文字。
+  /* 重要度改用形状分：A 实心、B 描边、C/D 只剩文字，地基用冷灰描边区分。
      颜色从徽章上撤走 —— 原来 A/B/C 各占一个色相，首页四个徽章就吃掉四种强调色。 */
   .lv-A{background:var(--txt);color:#0d1219;border:1px solid var(--txt)}
   .lv-B{background:transparent;color:#c3d3e4;border:1px solid #4b6484}
   .lv-C{background:transparent;color:#9fb0c4;border:none;font-weight:650}
   .lv-D{background:transparent;color:#75879e;border:none;font-weight:650}
+  .lv-prep{background:#182331;color:#93aec9;border:1px solid #32465e;font-weight:650}
 
   .tag{font-size:13px;padding:1px 6px;border-radius:4px;background:#1b2431;color:var(--txt3);border:1px solid #26313f}
   .tag.q{color:#8fa8c4;border-color:#2c3a4d}
@@ -191,12 +207,13 @@
   .step-head b{color:#7f93ab;font-weight:600}
 
   .node{
-    position:absolute;border-radius:8px;padding:8px 10px;cursor:pointer;
+    position:absolute;border-radius:9px;padding:8px 10px;cursor:pointer;
     background:#161d28;border:1px solid #2f3d52;
-    transition:.16s;display:flex;flex-direction:column;justify-content:center;gap:2px;
+    transition:border-color .16s,background .16s,transform .16s,box-shadow .16s;
+    display:flex;flex-direction:column;justify-content:center;gap:2px;
     overflow:hidden;
   }
-  .node:hover{border-color:#41546e;background:#1a2230}
+  .node:hover{border-color:#4b6382;background:#1b2433;transform:translateY(-1px);box-shadow:0 8px 18px -12px #000}
   .node .nm{font-size:15px;font-weight:650;color:#dbe4f0;line-height:1.24;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
   .node .sub{font-size:13px;color:var(--txt3);display:flex;gap:5px;align-items:center}
@@ -286,7 +303,11 @@
   /* ---------- 详情面板 ---------- */
   .empty{color:var(--txt3);font-size:13px;text-align:center;padding:60px 20px;line-height:2}
   .empty span{font-size:13px;color:#4a5566}
-  .p-head{margin:0 0 4px;font-size:17px;font-weight:650;color:#eaf0f8;line-height:1.35}
+  .p-head-row{display:flex;align-items:flex-start;gap:10px;padding-right:34px;margin:0 0 4px}
+  .p-head{margin:0;font-size:18px;font-weight:650;color:#eef4fb;line-height:1.35}
+  .lit-stamp{flex:0 0 auto;margin-top:2px;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;
+    color:#f2c94c;border:1.5px solid rgba(242,201,76,.65);background:rgba(242,201,76,.08);
+    letter-spacing:.5px;transform:rotate(-4deg)}
   .p-domain{font-size:13px;color:var(--txt3);margin-bottom:14px}
   .p-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   /* 小节标题：原来 12px 灰字，跟正文同一个音量。现在提到 L2，左侧一条 3px 色条认语义 */
@@ -317,7 +338,8 @@
   }
   .chip:hover{border-color:#3d5470;color:#d6e3f2}
   .chip.ok{border-color:var(--ok-line);color:var(--ok-text);background:var(--ok-bg)}
-  .chip.miss{border-color:#354253;color:var(--txt2);background:#151e2a}
+  .chip.miss{border-color:#5d4934;color:#dfc5a4;background:#1e1913}
+  .chip.miss:hover{border-color:#846848;color:#f0dec6}
   .chip.soft{border-style:dashed}
   .p-actions{display:flex;gap:8px;margin:20px 0 6px;flex-wrap:wrap}
   .p-actions .btn{flex:1;text-align:center;padding:9px 12px}
@@ -344,7 +366,8 @@
   
 
   /* ---------- 打印练习卷 ---------- */
-  .paper{background:#fff;color:#1a1a1a;border-radius:8px;padding:30px 34px;line-height:1.7;
+  .paper{background:#fbf9f4;color:#1a1a1a;border-radius:10px;padding:30px 34px;line-height:1.7;
+    box-shadow:0 16px 38px -24px #000;
     font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif}
   .paper .phead h2{margin:0 0 7px;font-size:22px;font-weight:700;letter-spacing:.5px}
   .paper .pmeta{display:flex;gap:18px;font-size:13px;color:#555;flex-wrap:wrap}
@@ -386,6 +409,7 @@
   .lcard:active{background:#16202c}
   .lcard.lit{border-color:var(--ok-line);background:var(--ok-bg)}
   .lcard.locked{border-style:dashed;border-color:#26303d;background:#0f1520}
+  .lcard.sel{border-color:#5b8fd6;box-shadow:0 0 0 1px rgba(91,143,214,.35)}
   .lcard.locked .lnm{color:#6b7d92}
   .lcard.locked .lsub{color:#5a6a7d}
   .ltop{display:flex;align-items:center;gap:8px}
@@ -460,27 +484,30 @@
     color:var(--txt2);cursor:pointer;border-top:1px solid #1e2836;margin-top:5px}
 
   /* ---------- 首页焦点：今天只做这一课 ---------- */
-  .focus{position:relative;overflow:hidden;border:1px solid #2f5480;border-radius:12px;
-    background:linear-gradient(135deg,#17253c,#0f1620 72%);padding:30px 32px}
+  .focus{position:relative;overflow:hidden;border:1px solid #2f5480;border-radius:14px;
+    background:linear-gradient(135deg,#182840,#101722 70%);padding:28px 32px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 36px -26px #000}
   .focus::before{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;
-    border-radius:50%;background:radial-gradient(circle,#1d4677 0%,transparent 70%);opacity:.55}
-  .flabel{position:relative;font-size:13px;color:#7fb0e8;letter-spacing:2px;margin-bottom:10px}
-  .fname{position:relative;font-size:27px;font-weight:700;color:#eef4fb;letter-spacing:.5px;line-height:1.3}
-  .fsub{position:relative;margin-top:7px;font-size:13px;color:#a8bacf;line-height:1.6}
-  .fmeta{position:relative;margin-top:9px;font-size:13px;color:#93a3b8}
+    border-radius:50%;background:radial-gradient(circle,#1d4677 0%,transparent 70%);opacity:.55;pointer-events:none}
+  .flabel{position:relative;font-size:12.5px;color:#85b7ee;letter-spacing:1.8px;margin-bottom:8px;font-weight:600}
+  .fname{position:relative;font-size:28px;font-weight:700;color:#f1f6fc;letter-spacing:.3px;line-height:1.28}
+  .fsub{position:relative;margin-top:8px;font-size:14px;color:#b2c3d6;line-height:1.6}
+  .fmeta{position:relative;margin-top:8px;font-size:13px;color:#8ea2b8}
   .fbtns{position:relative;margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn.fprimary{font-size:15px;padding:12px 26px;background:#2f6ab8;border-color:#3f7fce;color:#fff;font-weight:600}
-  .btn.fprimary:hover{background:#3a7bcc}
+  .btn.fprimary{font-size:15px;padding:11px 24px;background:#2f6ab8;border-color:#4485d6;color:#fff;font-weight:600;
+    box-shadow:0 8px 20px -10px rgba(47,106,184,.85)}
+  .btn.fprimary:hover{background:#3a7bcc;border-color:#5a99e8;transform:translateY(-1px)}
 
   /* 首次进入的三句话 */
-  .guide{margin-top:18px;border:1px solid #22344a;border-radius:12px;background:#0f1620;padding:18px 20px}
-  .guide-h{font-size:13px;color:#7d92aa;letter-spacing:1.5px;margin-bottom:13px}
-  .guide-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .guide{margin-top:16px;border:1px solid #213044;border-radius:12px;
+    background:linear-gradient(180deg,#111925,#0e151f);padding:16px 20px}
+  .guide-h{font-size:12.5px;color:#7d92aa;letter-spacing:1.2px;margin-bottom:12px}
+  .guide-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
   .guide-row:last-child{margin-bottom:0}
-  .guide-row>b{flex:0 0 22px;height:22px;border-radius:50%;background:#1c3350;color:#8fbfee;
-    font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:600}
-  .guide-row>div{font-size:13px;color:#a8bacf;line-height:1.65}
-  .gt{display:block;color:#dbe7f5;font-weight:600;margin-bottom:2px}
+  .guide-row>b{flex:0 0 22px;height:22px;border-radius:50%;background:#1b314d;border:1px solid #2b4a70;color:#93c1f0;
+    font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;margin-top:1px}
+  .guide-row>div{font-size:13px;color:#9fb2c7;line-height:1.65}
+  .gt{display:block;color:#e2ecf8;font-weight:600;margin-bottom:1px}
 
   /* ---------- 今日一课 ---------- */
   .today{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
@@ -669,12 +696,14 @@
   .pinfo{flex:1;min-width:180px}
   .pinfo .vtitle{margin-bottom:2px}
   .pinfo .vmeta{margin-bottom:0}
-  /* ---------- 窄屏：详情做成底部抽屉 ---------- */
-  /* 基础规则必须写在媒体查询之前：display:none 要是排在后面，会把媒体查询里的 block 盖掉 */
+  /* ---------- 详情面板关闭钮与窄屏遮罩 ---------- */
+  /* 桌面右侧浮层和窄屏底部抽屉都显示关闭按钮，随时可关 */
   .panel-grip{display:none;width:36px;height:4px;border-radius:4px;background:#3a4a5e;margin:0 auto 12px}
-  .panel-close{display:none;position:absolute;right:14px;top:12px;width:26px;height:26px;
-    align-items:center;justify-content:center;border-radius:50%;background:#1b2431;
-    border:1px solid #2b3a4d;color:#93a3b8;font-size:13px;cursor:pointer;z-index:2}
+  .panel-close{display:flex;position:absolute;right:14px;top:14px;width:28px;height:28px;
+    align-items:center;justify-content:center;border-radius:50%;background:#182230;
+    border:1px solid #2b3a4d;color:#9ab0c8;font-size:13px;cursor:pointer;z-index:2;transition:.14s}
+  .panel-close:hover{background:#233246;border-color:#456082;color:#eef4fb}
+  .panel-backdrop{display:none;position:fixed;inset:0;background:rgba(6,9,14,.58);backdrop-filter:blur(2px);z-index:39}
   /* =========================================================
    *  视觉层级：页头独立 / KPI 横档 / 列表去卡片 / 提醒用暖色
    * ========================================================= */
@@ -714,11 +743,12 @@
   @media (max-width:1080px){
     .layout{flex-direction:column}
     /* 选择器要写成 aside#panel，才压得过基础规则里的 aside#panel{background:rgba(...,.6)} */
-    aside#panel{position:fixed;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;
-      width:auto;flex:none;border-left:none;border-radius:12px 12px 0 0;border-top:1px solid #2b3a4d;
-      background:#11161f;box-shadow:0 -18px 40px -20px #000;
+    aside#panel{position:fixed;left:0;right:0;bottom:0;max-height:76vh;overflow:auto;
+      width:auto;flex:none;border-left:none;border-radius:16px 16px 0 0;border-top:1px solid #2e4058;
+      background:#111722;box-shadow:0 -18px 44px -16px #000;
       transform:translateY(105%);transition:transform .24s ease;z-index:40}
     body.panel-open aside#panel{transform:translateY(0)}
+    body.panel-open .panel-backdrop{display:block}
     .panel-grip{display:block}
     .panel-close{display:flex}
   }
@@ -726,22 +756,23 @@
   /* ---------- 手机 ---------- */
   /* 必须放在所有基础规则之后：同特异性下后写的赢，放前面会被覆盖掉 */
   @media (max-width:640px){
-    .topbar{padding:10px 14px 8px;gap:9px}
-    .brand h1{font-size:15px}
-    .brand p{font-size:13px}
+    .topbar{padding:11px 14px 10px;gap:8px}
+    .brand h1{font-size:15.5px}
+    .brand p{font-size:12.5px}
     .search-wrap{min-width:100%;order:3;max-width:none}
-    .top-actions{gap:6px;font-size:13px}
-    .top-actions .btn{padding:5px 9px;font-size:13px}
+    .top-actions{width:100%;gap:6px;font-size:13px}
+    .top-actions .btn{padding:5px 10px;font-size:13px}
     main{padding:16px 14px 32px}
-    aside#panel{padding:16px 14px}
+    aside#panel{padding:14px 14px 20px}
     .sec-title h2{font-size:17px}
     .dom-grid{grid-template-columns:1fr}
+    .dom-card{padding:14px 14px 12px 16px}
     .dom-card .desc{min-height:auto}
-    /* 数据页的领域行：小屏改成两行，别硬挤四列 */
+    /* 数据页的领域行：小屏改成两行，别硬挤四列，并保住左右留白 */
     .srow{grid-template-columns:78px 1fr 46px;
-      grid-template-areas:"n m l" "b b b";row-gap:7px;padding:10px 12px}
+      grid-template-areas:"n m l" "b b b";row-gap:7px;padding:10px 8px}
     .sname{grid-area:n}
-    .smeta{grid-area:m}
+    .smeta{grid-area:m;line-height:1.35}
     .slit{grid-area:l}
     .sbar{grid-area:b}
     .qbox{padding:14px 14px}
@@ -756,12 +787,12 @@
     .paper .phead h2{font-size:17px;letter-spacing:0}
     .paper .qt{font-size:15px}
     .paper .po{grid-template-columns:repeat(2,1fr)}
-    #search{font-size:17px}   /* iOS 文本输入至少 16px，避免聚焦自动放大 */
+    #search{font-size:16px;padding:7px 11px}   /* iOS 文本输入至少 16px，避免聚焦自动放大 */
     /* 「更多」在窄屏换行后要贴右，菜单才不会有一截跑到屏幕外 */
     .more-wrap{margin-left:auto}
     .more-menu{position:fixed;left:12px;right:12px;width:auto;min-width:0;top:auto}
     .fname{font-size:22px}
-    .focus{padding:22px 20px}
+    .focus{padding:20px 18px}
     .fbtns{gap:8px}
     .btn.fprimary{font-size:15px;padding:11px 20px}
     /* 排行行：小屏时名字和领域一行，掌握标准和题型换到下一行，别把宽度挤爆 */
@@ -773,6 +804,7 @@
     .kpis{grid-template-columns:repeat(2,1fr)}
     .kpi:nth-child(2n){border-right:0}
     .kpi:nth-child(-n+4){border-bottom:1px solid #1e2938}
+    .kpi{padding:12px 14px}
     .kpi b{font-size:22px;letter-spacing:-1px}
     .crumbs+.sec-title h2{font-size:22px}
     /* 窄屏只收紧进度条间距 */
@@ -781,11 +813,11 @@
   }
 
   @media print{
-    .topbar,.progressbar,aside#panel,footer,.noprint{display:none!important}
+    .topbar,.progressbar,aside#panel,.panel-backdrop,footer,.noprint{display:none!important}
     html,body{background:#fff!important}
     .layout{display:block!important}
     main{padding:0!important;overflow:visible!important;max-width:none!important;width:auto!important}
-    .paper{padding:0;border-radius:0}
+    .paper{background:#fff!important;padding:0;border-radius:0;box-shadow:none}
     .paper .pq{page-break-inside:avoid}
     .paper .pkey{page-break-before:always}
     /* 「标准写法」在屏幕上是收起的 <details>，打印时要强制展开，否则带答案的卷子会丢这块 */
@@ -831,6 +863,7 @@
 
 <div class="layout">
   <main id="main"></main>
+  <div class="panel-backdrop" id="panel-backdrop" data-close-panel aria-hidden="true"></div>
   <aside id="panel">
     <div class="empty">左边点一个技能<br><span>看它的前置、知识点、掌握标准和常见坑</span></div>
   </aside>
