@@ -238,7 +238,8 @@ function save(){
         answers: state.quiz.answers, done: state.quiz.done,
         solo: !!state.quiz.solo, pitContext: state.quiz.pitContext || null,
         missingPre: state.quiz.missingPre || null,
-        rate: state.quiz.rate, right: state.quiz.right
+        rate: state.quiz.rate, right: state.quiz.right,
+        fromLesson: !!state.quiz.fromLesson
       } : null
     }));
   }catch(e){ /* file:// 下个别浏览器禁写，忽略，进度仍存在内存里 */ }
@@ -318,7 +319,8 @@ function load(){
       solo: !!z.solo,
       pitContext: z.pitContext || null,
       missingPre: z.missingPre || null,
-      rate: z.rate, right: z.right
+      rate: z.rate, right: z.right,
+      fromLesson: !!z.fromLesson
     };
     state.selected = z.sid;
     state.view = 'quiz';
@@ -345,6 +347,13 @@ const REVIEW_GAP = [1, 3, 7, 15];            // 错题复习间隔（天）
 
 const hasQuiz = id => !!(QUIZ[id] && QUIZ[id].length);
 const bestRate = id => (state.progress[id] && state.progress[id].best) || 0;
+/* 这一课是不是头一回打开：还没点亮，也还没做过题。
+ * 首页主按钮靠它决定先给「讲解」还是先给「做题」——别一上来就考人。 */
+const needsIntro = id => {
+  if (state.lit.has(id)) return false;
+  const pr = state.progress[id];
+  return !(pr && pr.tries > 0);
+};
 const quizCount = () => Object.keys(QUIZ).reduce((a, k) => a + QUIZ[k].length, 0);
 
 /* 及格题数。
@@ -577,8 +586,11 @@ function renderHome(){
           <div class="fsub">这课讲：${(ts.pts || []).slice(0, 2).join('、')}</div>
           <div class="fmeta">${QUIZ[tid].length} 道题 · 约 ${mins} 分钟 · ${domById[ts.d].name} · 答对 ${needRight(QUIZ[tid].length)} 道点亮</div>
           <div class="fbtns">
-            <button class="btn fprimary" data-start="${tid}">做这 ${QUIZ[tid].length} 道题</button>
-            <button class="btn mini" data-goto-skill="${tid}">先看讲解</button>
+            ${needsIntro(tid)
+              ? `<button class="btn fprimary" data-goto-skill="${tid}">先看这 ${(ts.pts || []).length} 条要点</button>
+                 <button class="btn mini" data-start="${tid}">直接做这 ${QUIZ[tid].length} 道题</button>`
+              : `<button class="btn fprimary" data-start="${tid}">做这 ${QUIZ[tid].length} 道题</button>
+                 <button class="btn mini" data-goto-skill="${tid}">再看一遍讲解</button>`}
           </div>`;
       })()}
     </div>
@@ -1107,8 +1119,8 @@ function renderPanel(){
       ${qTags}
     </div>
 
-    <details class="p-fold">
-      <summary>这课具体要会哪几条（${(s.pts || []).length} 条，${allowed ? '有符号，点开看' : '激活后展开讲解'}）</summary>
+    <details class="p-fold"${allowed && needsIntro(id) ? ' open' : ''}>
+      <summary>这课具体要会哪几条（${(s.pts || []).length} 条，${allowed ? (needsIntro(id) ? '先看完再做题' : '有符号，点开看') : '激活后展开讲解'}）</summary>
       <ul class="pts" style="--nc:${d.color}">${pts || '<li>（无）</li>'}</ul>
     </details>
 
@@ -1154,7 +1166,7 @@ function renderPanel(){
         : lit
         ? `<button class="btn lit" data-act="toggle">已点亮 · 点此取消</button>`
         : q
-          ? `<button class="btn primary" data-act="quiz">${unlocked ? `开始结业挑战（${QUIZ[id].length} 题）` : '先做做看（要先学的那几课没点亮，做对也不算）'}</button>`
+          ? `<button class="btn primary" data-act="quiz">${unlocked ? (needsIntro(id) ? `看完了，做这 ${QUIZ[id].length} 道题` : `开始结业挑战（${QUIZ[id].length} 题）`) : '先做做看（要先学的那几课没点亮，做对也不算）'}</button>`
           : `<button class="btn primary" data-act="toggle" ${unlocked ? '' : 'disabled'}>${unlocked ? '点亮它（这课没配题）' : '要先学会前面的课'}</button>`}
       <button class="btn" data-act="goal">设为目标</button>
     </div>
@@ -1169,7 +1181,7 @@ function renderPanel(){
 /* =======================================================================
  *  刷题：结业挑战
  * ======================================================================= */
-function startQuiz(sid){
+function startQuiz(sid, fromLesson){
   if (!hasQuiz(sid)) return;
   if (!canUseSkill(sid)) return;          // 没激活不留草稿、不消耗题
   const n = QUIZ[sid].length;
@@ -1180,7 +1192,8 @@ function startQuiz(sid){
     const j = Math.floor(Math.random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  state.quiz = { sid, order, i: 0, answers: new Array(n).fill(null), done: false };
+  // fromLesson：从讲义的「看完了，做这 N 道题」进来的，就别再劝他去看讲了
+  state.quiz = { sid, order, i: 0, answers: new Array(n).fill(null), done: false, fromLesson: !!fromLesson };
   state.view = 'quiz';
   state.selected = sid;
   render();
@@ -1338,7 +1351,7 @@ function renderQuiz(){
       <div class="quiz-title">${s.n}</div>
       <div class="quiz-sub">${solo ? '复习错题 · 答对一次往后推一档' : `第 ${i + 1} / ${qs.length} 题 · 答错不扣分，只记进错题本`}</div>
       ${solo ? '' : `<div class="quiz-bar">${bar}</div>`}
-      ${!solo && !answered && i === 0
+      ${!solo && !answered && i === 0 && !z.fromLesson
         ? `<div class="quiz-tip">还没学过这一课？<b data-review-lesson="${z.sid}">先看一遍讲解</b>再回来考，这轮不做数。</div>`
         : ''}
     </div>
@@ -2603,7 +2616,7 @@ document.getElementById('main').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-quiz-quit]')){ quitQuiz(); return; }
-  if (e.target.closest('[data-quiz-retry]')){ startQuiz(state.quiz.sid); return; }
+  if (e.target.closest('[data-quiz-retry]')){ startQuiz(state.quiz.sid, true); return; }
 
   const redo = e.target.closest('[data-redo]');
   if (redo){
@@ -2719,7 +2732,7 @@ document.getElementById('panel').addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (!act) return;
   const id = state.selected;
-  if (act.dataset.act === 'quiz'){ startQuiz(id); return; }
+  if (act.dataset.act === 'quiz'){ startQuiz(id, true); return; }
   if (act.dataset.act === 'toggle'){
     if (state.lit.has(id)) {
       // 取消点亮时，把依赖它的下游一起收回去，否则会出现"锁着的技能却亮着"
