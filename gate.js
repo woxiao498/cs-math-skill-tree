@@ -13,6 +13,10 @@ window.Gate = (function () {
   'use strict';
 
   var KEY = 'gd-math-activated';
+
+  /* 要改联系方式只动这一行。 */
+  var CONTACT = { wechat: 'woxiao_1', qq: '2380407865' };
+
   /* 免费开放的领域。
    * prep 必须在这里：集合和复数的第一课都要求先学「数与式的运算」(p1)，
    * 预备层锁着的话，新用户一课都点不亮，整棵树从起点就断了。 */
@@ -51,7 +55,7 @@ window.Gate = (function () {
   function lockCard(opts) {
     opts = opts || {};
     var title = opts.title || '这一块要激活码';
-    var note = opts.note || '激活码找群主拿，输一次就记住了。换手机或清缓存要重新输，同一个码，不用重新买。';
+    var note = opts.note || '输一次就记住了，换手机或清缓存要重新输，同一个码，不用重新买。';
     return '<div class="gate-card">' +
       '<div class="gate-h">' + title + '</div>' +
       '<div class="gate-n">' + note + '</div>' +
@@ -61,6 +65,7 @@ window.Gate = (function () {
         '<button class="btn primary gate-go" type="button">激活</button>' +
       '</div>' +
       '<div class="gate-msg" role="status" aria-live="polite"></div>' +
+      '<div class="gate-contact">要码找我：微信 <b>' + CONTACT.wechat + '</b>　QQ <b>' + CONTACT.qq + '</b></div>' +
     '</div>';
   }
 
