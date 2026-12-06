@@ -539,6 +539,13 @@ function renderHome(){
       })()}
     </div>
     ${guide}
+    ${gateOn() ? '' : `
+    <div class="actbar">
+      <span class="actbar-t">已经买了？</span>
+      <button class="btn mini" data-act="activate">输激活码</button>
+      <span class="actbar-c">微信 woxiao_1　QQ 2380407865</span>
+    </div>
+    <div id="act-slot"></div>`}
     <div class="sec-title" style="margin-top:32px">
       <h2>全部内容</h2>
       <span>${DOMAINS.length} 个领域 · 先把上面那一课做完，这里不用急着看</span>
@@ -1047,7 +1054,7 @@ function renderPanel(){
     </div>
 
     <details class="p-fold">
-      <summary>这课具体要会哪几条（${(s.pts || []).length} 条，有符号，点开看）</summary>
+      <summary>这课具体要会哪几条（${(s.pts || []).length} 条，${allowed ? '有符号，点开看' : '激活后展开讲解'}）</summary>
       <ul class="pts" style="--nc:${d.color}">${pts || '<li>（无）</li>'}</ul>
     </details>
 
@@ -1058,9 +1065,9 @@ function renderPanel(){
 
     ${(s.unsure || domUnsure) ? `<div class="unsure">⚠ ${s.unsure || domUnsure}</div>` : ''}
 
+    ${allowed ? `
     <div class="p-sec p-sec-learn">怎么学 · 视频</div>
-    ${allowed
-      ? (vids.length ? vids.map(v => `
+    ${vids.length ? vids.map(v => `
       <div class="vcard">
         <div class="vtitle">${escHtml(v.t)}</div>
         <div class="vmeta">${v.srcName
@@ -1070,9 +1077,12 @@ function renderPanel(){
           <button class="btn mini" data-play="${v.bv}" data-page="${v.page || ''}">在本页看</button>
           <a class="btn mini" href="https://www.bilibili.com/video/${v.bv}${v.page ? '?p=' + v.page : ''}" target="_blank" rel="noopener noreferrer">去 B站</a>
         </div>
-      </div>`).join('') : '<div style="font-size:13px;color:var(--txt3)">这一课还没找到合适的视频</div>')
-      : lockCard({ title: '讲义正文、视频和题要激活码', note: '上面那份考点清单是公开的，怎么考、坑在哪也都给你看。要练要讲的部分在里面。' })}
-    <div id="player-slot"></div>
+      </div>`).join('') : '<div style="font-size:13px;color:var(--txt3)">这一课还没找到合适的视频</div>'}
+    <div id="player-slot"></div>` : `
+    ${lockCard({
+      title: '讲义、视频、讲解、结业挑战都在这道码后面',
+      note: `上面 ${(s.pts || []).length} 条要点的逐条讲解、这一课的视频、${q ? QUIZ[id].length + ' 道题的解析' : '结业挑战'}，都要激活才出得来。考点清单、考情、「坑在哪」是公开的，先看这些。`
+    })}`}
 
     <div class="p-sec">要先学会</div>
     <div class="pre-chips">${preChips}</div>
@@ -2328,6 +2338,22 @@ function syncHash(){
  *  事件
  * ======================================================================= */
 document.getElementById('main').addEventListener('click', e => {
+  // 首页「已经买了？输激活码」：在下面原位展开输入框
+  const actBtn = e.target.closest('[data-act="activate"]');
+  if (actBtn){
+    const slot = document.getElementById('act-slot');
+    if (slot){
+      if (!slot.firstElementChild){
+        slot.innerHTML = window.Gate.lockCard({
+          title: '把激活码粘进来',
+          note: '输一次就记住了。换手机或清缓存要重新输，同一个码，不用重新买。'
+        });
+      }
+      const inp = slot.querySelector('.gate-in');
+      if (inp) inp.focus();
+    }
+    return;
+  }
   const go = e.target.closest('[data-go]');
   if (go){
     if (go.tagName === 'A' && go.hasAttribute('href')){
